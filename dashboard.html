@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>ADMIN_DASHBOARD</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { background: #050505; color: #888; font-family: 'Share Tech Mono', monospace; padding: 50px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-top: 30px; }
+        
+        /* Container tombol untuk posisi tombol hapus */
+        .btn-wrapper { position: relative; }
+        .btn-link { background: #111; border: 1px solid #333; padding: 20px; color: #fff; text-decoration: none; text-align: center; display: block; transition: 0.3s; }
+        .btn-link:hover { border-color: #fff; }
+        
+        /* Tombol hapus */
+        .del-btn { 
+            position: absolute; 
+            top: 5px; 
+            right: 10px; 
+            color: #444; /* Warna abu-abu gelap */
+            cursor: pointer; 
+            font-size: 16px; /* Ukuran diperbesar sedikit */
+            transition: 0.3s;
+            user-select: none;
+        }
+        .del-btn:hover { 
+            color: #fff; /* Berubah jadi putih saat di-hover */
+            transform: scale(1.2); 
+        }
+
+        .btn-wrapper { position: relative; cursor: move; } /* Cursor move saat di atas modul */
+        .edit-btn { position: absolute; top: 5px; right: 35px; color: #444; cursor: pointer; font-size: 14px; }
+        .edit-btn:hover { color: #fff; }
+        .del-btn { position: absolute; top: 5px; right: 10px; color: #444; cursor: pointer; font-size: 14px; }
+        .del-btn:hover { color: #f00; }
+
+        .config-section { margin-top: 50px; padding: 20px; border-top: 1px solid #333; }
+        input { background: #000; border: 1px solid #333; padding: 10px; color: #fff; margin-right: 10px; }
+        button { background: #fff; padding: 10px 20px; cursor: pointer; border: none; font-family: inherit; }
+    </style>
+</head>
+<body>
+
+    <h2>TOOLS_PANEL_CONTROL</h2>
+    <div id="buttonContainer" class="grid"></div>
+
+    <div class="config-section">
+        <h3>ADD_NEW_MODULE</h3>
+        <input type="text" id="btnName" placeholder="Button Name">
+        <input type="text" id="btnLink" placeholder="URL Link">
+        <button onclick="addButton()">REGISTER_MODULE</button>
+    </div>
+
+    <script>
+        // Cek login
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') window.location.href = 'index.html';
+
+        let buttons = JSON.parse(localStorage.getItem('adminButtons')) || [
+            { name: "Loket 24", link: "https://docs.google.com/spreadsheets/d/1kziNwGB5b0PWLIiyh8o3A4NLFSvjPMc1EQNfPNcz6r8/edit?gid=0#gid=0" },
+            { name: "Laporan Pribadi", link: "https://docs.google.com/spreadsheets/d/1CzrFoQcwmKwrm44fR7Rf1SVAmoQet9K0zwXMLRpEIF4/edit?hl=id&gid=1550673317#gid=1550673317" }
+        ];
+
+        function initSortable() {
+            new Sortable(document.getElementById('buttonContainer'), {
+                animation: 150,
+                onEnd: function () {
+                    // Update array berdasarkan urutan baru di DOM
+                    let newOrder = [];
+                    document.querySelectorAll('.btn-link').forEach(el => {
+                        let name = el.innerText;
+                        newOrder.push(buttons.find(b => b.name === name));
+                    });
+                    buttons = newOrder;
+                    localStorage.setItem('adminButtons', JSON.stringify(buttons));
+                }
+            });
+        }
+
+        function renderButtons() {
+            const container = document.getElementById('buttonContainer');
+            container.innerHTML = '';
+            buttons.forEach((btn, index) => {
+                container.innerHTML += `
+                    <div class="btn-wrapper">
+                        <a href="${btn.link}" target="_blank" class="btn-link">${btn.name}</a>
+                        <span class="edit-btn" onclick="editButton(${index})">✎</span>
+                        <span class="del-btn" onclick="deleteButton(${index})">🗑</span>
+                    </div>`;
+            });
+            initSortable();
+        }
+
+        function editButton(index) {
+            let btn = buttons[index];
+            let newName = prompt("Edit Nama:", btn.name);
+            let newLink = prompt("Edit Link:", btn.link);
+            if (newName && newLink) {
+                buttons[index] = { name: newName, link: newLink };
+                localStorage.setItem('adminButtons', JSON.stringify(buttons));
+                renderButtons();
+            }
+        }
+
+        function addButton() {
+            const nameInput = document.getElementById('btnName');
+            const linkInput = document.getElementById('btnLink');
+            
+            if(nameInput.value && linkInput.value) {
+                buttons.push({ name: nameInput.value, link: linkInput.value });
+                localStorage.setItem('adminButtons', JSON.stringify(buttons));
+                renderButtons();
+                
+                // Reset input form setelah berhasil
+                nameInput.value = '';
+                linkInput.value = '';
+            }
+        }
+
+        function deleteButton(index) {
+            buttons.splice(index, 1);
+            localStorage.setItem('adminButtons', JSON.stringify(buttons));
+            renderButtons();
+        }
+
+        renderButtons();
+    </script>
+</body>
+</html>
